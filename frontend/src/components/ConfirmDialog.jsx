@@ -1,40 +1,91 @@
+import { useEffect } from 'react';
+import Icon from './Icon';
+import { formatStudentId } from '../utils/formatters';
+
 /**
- * ConfirmDialog — confirmation modal for destructive actions.
- * Props: type ('archive'|'delete'), studentName, onConfirm(), onCancel(), loading
+ * ConfirmDialog — confirmation modal for soft-delete (archive) or permanent delete.
+ * Props: type ('archive'|'delete'), student, onConfirm(), onCancel(), loading
  */
-function ConfirmDialog({ type, studentName, onConfirm, onCancel, loading }) {
-  const isDelete  = type === 'delete';
-  const iconClass = isDelete ? 'danger' : 'warning';
-  const icon      = isDelete ? '🗑' : '⏏';
+function ConfirmDialog({ type, student, onConfirm, onCancel, loading }) {
+  const isDelete = type === 'delete';
 
-  const title = isDelete
-    ? 'Permanently Delete Student'
-    : 'Archive Student';
+  useEffect(() => {
+    const handleKey = (e) => {
+      if (e.key === 'Escape' && !loading) onCancel();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [onCancel, loading]);
 
+  const title = isDelete ? 'Permanently delete student' : 'Archive student record';
   const body = isDelete
-    ? `This will permanently remove "${studentName}" from the database. This action cannot be undone.`
-    : `"${studentName}" will be archived and hidden from the student list. You can view archived records in the database directly.`;
+    ? 'This removes the record from the MySQL database permanently and cannot be undone.'
+    : 'This moves the student out of the active directory while preserving their record in the database.';
 
   return (
-    <div className="overlay" onClick={(e) => { if (e.target === e.currentTarget) onCancel(); }}>
-      <div className="modal modal-sm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
-        <div className={`confirm-icon ${iconClass}`}>{icon}</div>
+    <div
+      className="overlay"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !loading) onCancel();
+      }}
+    >
+      <div
+        className="modal modal-sm"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="confirm-title"
+      >
+        <div className="confirm-header">
+          <div className={`confirm-icon ${isDelete ? 'danger' : 'warning'}`}>
+            <Icon name={isDelete ? 'trash' : 'archive'} size={18} />
+          </div>
+          <button
+            type="button"
+            className="modal-close"
+            onClick={onCancel}
+            disabled={loading}
+            aria-label="Close confirmation dialog"
+          >
+            <Icon name="x" size={16} />
+          </button>
+        </div>
+
         <h2 className="confirm-title" id="confirm-title">{title}</h2>
         <p className="confirm-body">{body}</p>
 
-        <div className="modal-footer" style={{ justifyContent: 'center' }}>
-          <button className="btn btn-secondary" onClick={onCancel} disabled={loading}>
+        {student && (
+          <div className="confirm-summary">
+            <div className="confirm-summary-top">
+              <span className="confirm-student-name">{student.name}</span>
+              <span className="ledger-tag">{formatStudentId(student.id)}</span>
+            </div>
+            <div className="confirm-student-meta">
+              {student.email} · {student.course}
+            </div>
+          </div>
+        )}
+
+        <div className="modal-footer">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={onCancel}
+            disabled={loading}
+          >
             Cancel
           </button>
           <button
-            className={`btn ${isDelete ? 'btn-danger' : 'btn-secondary'}`}
-            style={!isDelete ? { color: 'var(--warning)', borderColor: 'rgba(245,158,11,0.4)' } : undefined}
+            type="button"
+            className={`btn ${isDelete ? 'btn-danger-solid' : 'btn-warning'}`}
             onClick={onConfirm}
             disabled={loading}
           >
-            {loading
-              ? '⟳ Processing…'
-              : isDelete ? '🗑 Delete Permanently' : '⏏ Archive'}
+            <Icon name={isDelete ? 'trash' : 'archive'} size={16} />
+            <span>
+              {loading
+                ? 'Processing…'
+                : isDelete ? 'Delete permanently' : 'Archive record'}
+            </span>
           </button>
         </div>
       </div>

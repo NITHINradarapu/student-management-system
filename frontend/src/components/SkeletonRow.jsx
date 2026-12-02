@@ -1,16 +1,18 @@
-/** Skeleton loader rows while students are being fetched */
+/** Skeleton loader rows matching the 6-column table layout */
 function SkeletonRow() {
   return (
-    <tr className="skeleton-row">
-      <td><div className="skeleton w-60" /></td>
-      <td><div className="skeleton w-60" /></td>
-      <td><div className="skeleton w-40" /></td>
-      <td><div className="skeleton w-30" /></td>
+    <tr className="skeleton-row" aria-hidden="true">
+      <td><div className="skeleton w-id" /></td>
+      <td><div className="skeleton w-name" /></td>
+      <td><div className="skeleton w-email" /></td>
+      <td><div className="skeleton w-course" /></td>
+      <td><div className="skeleton w-date" /></td>
       <td>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <div className="skeleton circle" />
-          <div className="skeleton circle" />
-          <div className="skeleton circle" />
+        <div className="skeleton-actions">
+          <div className="skeleton sq" />
+          <div className="skeleton sq" />
+          <div className="skeleton sq" />
+          <div className="skeleton sq" />
         </div>
       </td>
     </tr>
